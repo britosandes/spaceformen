@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Consulta de CEP - ViaCEP</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background-color: #f2f2f2;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px #ccc;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            font-size: 16px;
+        }
+
+        #resultado {
+            margin-top: 20px;
+            background: #e0e0e0;
+            padding: 15px;
+            border-radius: 5px;
+        }
+
+        .erro {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Buscar Endereço por CEP</h2>
+        <input type="text" id="cep" placeholder="Digite o CEP (somente números)" maxlength="8">
+        <button onclick="buscarEndereco()">Buscar</button>
+
+        <div id="resultado"></div>
+    </div>
+
+    <script>
+        function buscarEndereco() {
+            const cep = document.getElementById('cep').value.trim();
+            const resultado = document.getElementById('resultado');
+
+            // Validação básica
+            if (!cep.match(/^[0-9]{8}$/)) {
+                resultado.innerHTML = '<p class="erro">CEP inválido. Digite 8 números.</p>';
+                return;
+            }
+
+            fetch(`https://viacep.com.br/ws/${cep}/json/`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.erro) {
+                        resultado.innerHTML = '<p class="erro">CEP não encontrado.</p>';
+                    } else {
+                        resultado.innerHTML = `
+                            <strong>Endereço:</strong><br>
+                            Logradouro: ${data.logradouro}<br>
+                            Bairro: ${data.bairro}<br>
+                            Cidade: ${data.localidade}<br>
+                            Estado: ${data.uf}<br>
+                            CEP: ${data.cep}
+                        `;
+                    }
+                })
+                .catch(error => {
+                    resultado.innerHTML = `<p class="erro">Erro ao buscar o CEP.</p>`;
+                    console.error(error);
+                });
+        }
+    </script>
+</body>
+</html>
